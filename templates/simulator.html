@@ -1,0 +1,1205 @@
+{% extends "base.html" %}
+
+{% block title %}
+What-If Cost Simulator
+{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+
+    <div>
+
+        <p>
+            Estimate how intelligent routing and prompt caching
+            could reduce inference costs at scale.
+        </p>
+
+        <span class="subtle-note">
+            Model routing, prompt caching, and GPU-aware
+            cost estimation in one decision tool.
+        </span>
+
+    </div>
+
+    <span class="date-chip">
+        <i class="bi bi-calculator"></i>
+        Estimation tool
+    </span>
+
+</div>
+
+
+<div
+    id="simulatorError"
+    class="api-error hidden">
+</div>
+
+
+<div
+    id="simulatorStatus"
+    class="sim-status"
+    aria-live="polite">
+</div>
+
+
+<div class="simulator-layout phase4-layout">
+
+
+    <!-- =====================================================
+         WORKLOAD ASSUMPTIONS
+         ===================================================== -->
+
+    <section class="panel controls-panel">
+
+        <div class="panel-heading">
+
+            <div>
+
+                <span class="panel-kicker">
+                    WORKLOAD ASSUMPTIONS
+                </span>
+
+                <h2>
+                    Shape the scenario
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <!-- REQUESTS -->
+
+        <div class="slider-control">
+
+            <div>
+
+                <label for="requests">
+                    Requests per period
+                </label>
+
+                <output id="requestsOut">
+                    10,000
+                </output>
+
+            </div>
+
+            <input
+                id="requests"
+                type="range"
+                min="100"
+                max="1000000"
+                value="10000"
+                step="100"
+            >
+
+        </div>
+
+
+        <!-- CACHE -->
+
+        <div class="slider-control">
+
+            <div>
+
+                <label for="cache">
+                    Cache hit rate
+                </label>
+
+                <output id="cacheOut">
+                    30%
+                </output>
+
+            </div>
+
+            <input
+                id="cache"
+                type="range"
+                min="0"
+                max="100"
+                value="30"
+            >
+
+        </div>
+
+
+        <!-- COMPLEXITY -->
+
+        <div class="slider-control">
+
+            <div>
+
+                <label for="simComplexity">
+                    Average complexity
+                </label>
+
+                <output id="complexityOut">
+                    50
+                </output>
+
+            </div>
+
+            <input
+                id="simComplexity"
+                type="range"
+                min="0"
+                max="100"
+                value="50"
+            >
+
+        </div>
+
+
+        <!-- QUALITY -->
+
+        <div class="slider-control">
+
+            <div>
+
+                <label for="simQuality">
+                    Required quality
+                </label>
+
+                <output id="qualityOut">
+                    80
+                </output>
+
+            </div>
+
+            <input
+                id="simQuality"
+                type="range"
+                min="0"
+                max="100"
+                value="80"
+            >
+
+        </div>
+
+
+        <!-- INPUT TOKENS -->
+
+        <div class="slider-control">
+
+            <div>
+
+                <label for="inputTokens">
+                    Input tokens / request
+                </label>
+
+                <output id="inputTokensOut">
+                    500 tokens
+                </output>
+
+            </div>
+
+            <input
+                id="inputTokens"
+                type="range"
+                min="0"
+                max="5000"
+                value="500"
+                step="50"
+            >
+
+        </div>
+
+
+        <!-- OUTPUT TOKENS -->
+
+        <div class="slider-control">
+
+            <div>
+
+                <label for="outputTokens">
+                    Output tokens / request
+                </label>
+
+                <output id="outputTokensOut">
+                    700 tokens
+                </output>
+
+            </div>
+
+            <input
+                id="outputTokens"
+                type="range"
+                min="0"
+                max="10000"
+                value="700"
+                step="50"
+            >
+
+        </div>
+
+
+        <!-- TASK TYPE -->
+
+        <div class="slider-control">
+
+            <div>
+
+                <label for="taskType">
+                    Task type
+                </label>
+
+                <output id="taskTypeOut">
+                    Simple
+                </output>
+
+            </div>
+
+            <select
+                id="taskType"
+                class="form-select">
+
+                <option value="simple">
+                    Simple
+                </option>
+
+                <option value="summarization">
+                    Summarization
+                </option>
+
+                <option value="creative">
+                    Creative
+                </option>
+
+                <option value="coding">
+                    Coding
+                </option>
+
+                <option value="reasoning">
+                    Reasoning
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <p class="assumption-note">
+
+            <i class="bi bi-info-circle"></i>
+
+            Baseline bills every request to the Large model
+            (deepseek-r1:7b). Smart Router bills only cache
+            misses to the cheapest capable tier; cache hits
+            add $0 inference cost.
+
+        </p>
+
+    </section>
+
+
+    <!-- =====================================================
+         PROJECTED OUTCOME
+         ===================================================== -->
+
+    <section class="panel scenario-panel">
+
+        <div class="panel-heading">
+
+            <div>
+
+                <span class="panel-kicker">
+                    PROJECTED OUTCOME
+                </span>
+
+                <h2>
+                    Estimated cost impact
+                </h2>
+
+            </div>
+
+            <span class="scenario-tag">
+                Live calculation
+            </span>
+
+        </div>
+
+
+        <div class="scenario-metrics phase4-metrics">
+
+
+            <div>
+
+                <span>
+                    Baseline cost
+                </span>
+
+                <strong id="simBaseline">
+                    $0.0000
+                </strong>
+
+                <small>
+                    Large + GPU + infrastructure
+                </small>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Optimized cost
+                </span>
+
+                <strong id="simOptimized">
+                    $0.0000
+                </strong>
+
+                <small>
+                    Router + cache
+                </small>
+
+            </div>
+
+
+            <div class="highlight">
+
+                <span>
+                    Estimated savings
+                </span>
+
+                <strong id="simSavings">
+                    $0.0000
+                </strong>
+
+                <small id="simPercent">
+                    0% reduction
+                </small>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Cache savings
+                </span>
+
+                <strong id="simCacheSavings">
+                    $0.0000
+                </strong>
+
+                <small>
+                    Inference avoided
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <div class="sim-chart-wrap">
+
+            <canvas id="simCostChart"></canvas>
+
+        </div>
+
+    </section>
+
+</div>
+
+
+<!-- =========================================================
+     ROUTING + CACHE
+     ========================================================= -->
+
+<section class="simulator-results">
+
+
+    <!-- SMART ROUTING -->
+
+    <article class="panel routing-result" data-tilt>
+
+        <div class="panel-heading">
+
+            <div>
+
+                <span class="panel-kicker">
+                    SMART ROUTING
+                </span>
+
+                <h2>
+                    Selected economic profile
+                </h2>
+
+            </div>
+
+            <span class="simulated-badge">
+                ROUTER PROFILE
+            </span>
+
+        </div>
+
+
+        <div class="route-highlight">
+
+            <span id="simModel">
+                MEDIUM
+            </span>
+
+            <b id="simModelQuality">
+                85 quality
+            </b>
+
+        </div>
+
+
+        <div class="routing-specs">
+
+
+            <div>
+
+                <span>
+                    Required capability
+                </span>
+
+                <strong id="simRequiredCapability">
+                    53
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Model capability
+                </span>
+
+                <strong id="simModelCapability">
+                    70
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Ollama model
+                </span>
+
+                <strong id="simOllamaModel">
+                    llama3.2:3b
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Execution node
+                </span>
+
+                                <strong id="simExecutionNode">
+                    Local Laptop
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Input / 1K
+                </span>
+
+                <strong id="simInputCost">
+                    $0.08
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Output / 1K
+                </span>
+
+                <strong id="simOutputCost">
+                    $0.16
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Non-cached requests
+                </span>
+
+                <strong id="simMisses">
+                    7,000
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <p id="simReason">
+
+            The router selects the cheapest model
+            satisfying the required capability.
+
+        </p>
+
+    </article>
+
+
+    <!-- CACHE -->
+
+    <article class="panel cache-result" data-tilt>
+
+        <div class="panel-heading">
+
+            <div>
+
+                <span class="panel-kicker">
+                    CACHE PERFORMANCE
+                </span>
+
+                <h2>
+                    Requests avoided
+                </h2>
+
+            </div>
+
+        </div>
+
+
+        <div class="cache-stats">
+
+
+            <div>
+
+                <span>
+                    Hit rate
+                </span>
+
+                <strong id="simHitRate">
+                    30%
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Cache hits
+                </span>
+
+                <strong id="simHits">
+                    3,000
+                </strong>
+
+            </div>
+
+
+            <div>
+
+                <span>
+                    Cache misses
+                </span>
+
+                <strong id="simMissesCard">
+                    7,000
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <p>
+            Cached requests avoid token, GPU,
+            and inference infrastructure costs.
+        </p>
+
+    </article>
+
+</section>
+
+
+<!-- =========================================================
+     COST BREAKDOWN
+     ========================================================= -->
+
+<section class="panel simulator-charts">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <span class="panel-kicker">
+                COST BREAKDOWN
+            </span>
+
+            <h2>
+                Where the optimized cost comes from
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    <div class="routing-specs">
+
+
+        <div>
+
+            <span>
+                Token cost / request
+            </span>
+
+            <strong id="simTokenCost">
+                $0.0000
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                GPU cost / request
+            </span>
+
+            <strong id="simGpuCost">
+                $0.0000
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                Infrastructure / request
+            </span>
+
+            <strong id="simInfraCost">
+                $0.0000
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                Runtime / request
+            </span>
+
+            <strong id="simRuntime">
+                0 s
+            </strong>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     SMART ROUTER vs ALWAYS LARGE
+     ========================================================= -->
+
+<section class="panel simulator-charts sim-compare">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <span class="panel-kicker">
+                SMART ROUTER vs ALWAYS LARGE
+            </span>
+
+            <h2>
+                Why the router wins
+            </h2>
+
+        </div>
+
+        <span
+            id="simCompareBadge"
+            class="savings-badge">
+            -- saved
+        </span>
+
+    </div>
+
+
+    <!-- 3D comparison cards (same real simulation values as the table below) -->
+
+    <div class="duel-cards" aria-label="Always-Large baseline versus Smart Router">
+
+        <div class="duel-card current" data-tilt>
+
+            <span class="duel-tag">
+                <i class="bi bi-cpu"></i>
+                Baseline
+            </span>
+
+            <h3 id="duelBaselineName">
+                Always Large
+            </h3>
+
+            <span class="duel-ollama">
+                <i class="bi bi-laptop"></i>
+                <span id="duelBaselineOllama">--</span>
+            </span>
+
+            <div class="duel-stats">
+
+                <div class="duel-stat">
+                    <span>
+                        Estimated total cost
+                    </span>
+                    <b id="duelBaselineCost">
+                        $0.0000
+                    </b>
+                </div>
+
+                <div class="duel-stat">
+                    <span>
+                        Requests billed
+                    </span>
+                    <b id="duelBaselineBilled">
+                        --
+                    </b>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="duel-arrow" aria-hidden="true">
+            <i class="bi bi-arrow-right"></i>
+            <span>Smart Router</span>
+        </div>
+
+        <div class="duel-card recommended" data-tilt>
+
+            <span class="duel-tag">
+                <i class="bi bi-diagram-3"></i>
+                Smart Router
+            </span>
+
+            <h3 id="duelOptimizedName">
+                --
+            </h3>
+
+            <span class="duel-ollama">
+                <i class="bi bi-laptop"></i>
+                <span id="duelOptimizedOllama">--</span>
+            </span>
+
+            <div class="duel-stats">
+
+                <div class="duel-stat">
+                    <span>
+                        Estimated total cost
+                    </span>
+                    <b id="duelOptimizedCost">
+                        $0.0000
+                    </b>
+                </div>
+
+                <div class="duel-stat">
+                    <span>
+                        Requests billed
+                    </span>
+                    <b id="duelOptimizedBilled">
+                        --
+                    </b>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="duel-saving">
+        <span>Total estimated saving vs always-Large</span>
+        <strong id="duelSavingTotal">$0.0000</strong>
+    </div>
+
+
+    <div class="table-responsive">
+
+        <table class="compare-table">
+
+            <thead>
+
+                <tr>
+
+                    <th>Metric</th>
+
+                    <th class="col-baseline">
+                        <span class="baseline-dot"></span>
+                        Always Large
+                    </th>
+
+                    <th class="col-optimized">
+                        <span class="optimized-dot"></span>
+                        Smart Router
+                    </th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                <tr>
+                    <td>Model selected</td>
+                    <td id="cmpBaselineModel">Expensive &middot; deepseek-r1:7b</td>
+                    <td id="cmpOptimizedModel">--</td>
+                </tr>
+
+                <tr>
+                    <td>Requests billed</td>
+                    <td id="cmpBaselineRequests">--</td>
+                    <td id="cmpOptimizedRequests">--</td>
+                </tr>
+
+                <tr>
+                    <td>Input tokens / request</td>
+                    <td id="cmpBaselineInput">--</td>
+                    <td id="cmpOptimizedInput">--</td>
+                </tr>
+
+                <tr>
+                    <td>Output tokens / request</td>
+                    <td id="cmpBaselineOutput">--</td>
+                    <td id="cmpOptimizedOutput">--</td>
+                </tr>
+
+                <tr>
+                    <td>Token cost</td>
+                    <td id="cmpBaselineToken">$--</td>
+                    <td id="cmpOptimizedToken">$--</td>
+                </tr>
+
+                <tr>
+                    <td>GPU runtime</td>
+                    <td id="cmpBaselineRuntime">--</td>
+                    <td id="cmpOptimizedRuntime">--</td>
+                </tr>
+
+                <tr>
+                    <td>GPU cost</td>
+                    <td id="cmpBaselineGpu">$--</td>
+                    <td id="cmpOptimizedGpu">$--</td>
+                </tr>
+
+                <tr>
+                    <td>Infrastructure cost</td>
+                    <td id="cmpBaselineInfra">$--</td>
+                    <td id="cmpOptimizedInfra">$--</td>
+                </tr>
+
+                <tr class="compare-total">
+                    <td>Total inference cost</td>
+                    <td id="cmpBaselineTotal">$--</td>
+                    <td id="cmpOptimizedTotal">$--</td>
+                </tr>
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <p class="assumption-note">
+
+        <i class="bi bi-info-circle"></i>
+
+        Baseline bills every request to the Large model
+        (deepseek-r1:7b). Smart Router bills only cache
+        misses to the cheapest capable tier; cache hits
+        add $0 inference cost.
+
+    </p>
+
+</section>
+
+
+<!-- =========================================================
+     CAPABILITY
+     ========================================================= -->
+
+<section class="panel simulator-charts">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <span class="panel-kicker">
+                CAPABILITY ANALYSIS
+            </span>
+
+            <h2>
+                Why this model was selected
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    <div class="routing-specs">
+
+
+        <div>
+
+            <span>
+                Complexity
+            </span>
+
+            <strong id="simComplexityValue">
+                50
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                Quality requirement
+            </span>
+
+            <strong id="simQualityValue">
+                80
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                Task type
+            </span>
+
+            <strong id="simTaskDifficulty">
+                Simple
+            </strong>
+
+        </div>
+
+
+        <div>
+
+            <span>
+                Required capability
+            </span>
+
+            <strong id="simCapabilityValue">
+                53
+            </strong>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     COST WASTE DETECTOR (Phase 12)
+     ========================================================= -->
+
+<section class="panel simulator-charts cost-waste-simulator-panel">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <span class="panel-kicker">
+                COST WASTE DETECTOR
+            </span>
+
+            <h2>
+                Right-sizing opportunity
+            </h2>
+
+        </div>
+
+    </div>
+
+    <div id="simCostWasteContent">
+        <div class="cost-waste-sim-content">
+            <div class="current-decision">
+                <span class="cw-label">CURRENT DECISION</span>
+                <div class="cw-row">
+                    <span>Model</span>
+                    <strong id="cwSelectedModel">--</strong>
+                </div>
+                <div class="cw-row">
+                    <span>Capability</span>
+                    <strong id="cwSelectedCapability">--</strong>
+                </div>
+                <div class="cw-row">
+                    <span>Estimated cost</span>
+                    <strong id="cwSelectedCost">$--</strong>
+                </div>
+            </div>
+
+            <div id="cwRightSized" class="cw-result right-sized hidden">
+                <span class="cw-result-title"><i class="bi bi-check-circle-fill"></i> RIGHT-SIZED REQUEST</span>
+                <p>The selected model is already the cheapest capable model for this request. No additional model cost optimization detected.</p>
+            </div>
+
+            <div id="cwCacheOptimized" class="cw-result cache-optimized hidden">
+                <span class="cw-result-title"><i class="bi bi-lightning-fill"></i> CACHE OPTIMIZED</span>
+                <p>This request can be served from cache. No model inference is required.</p>
+            </div>
+
+            <div id="cwRoutingInconsistency" class="cw-result routing-inconsistency hidden">
+                <span class="cw-result-title"><i class="bi bi-exclamation-octagon-fill"></i> ROUTING INCONSISTENCY</span>
+                <p>The selected model's capability is below the required capability. This indicates a routing data inconsistency.</p>
+                <div class="cw-comparison">
+                    <div class="cw-compare-col">
+                        <span class="cw-compare-label">Required capability</span>
+                        <strong id="cwReqCapabilityInconsistency">-- / 100</strong>
+                    </div>
+                    <div class="cw-compare-col">
+                        <span class="cw-compare-label">Selected capability</span>
+                        <strong id="cwSelCapabilityInconsistency">-- / 100</strong>
+                    </div>
+                </div>
+            </div>
+
+            <div id="cwPotentialWaste" class="cw-result potential-waste hidden">
+                <span class="cw-result-title"><i class="bi bi-exclamation-triangle-fill"></i> POTENTIAL OVER-PROVISIONING</span>
+                <div class="cw-comparison">
+                    <div class="cw-compare-col">
+                        <span class="cw-compare-label">Required capability</span>
+                        <strong id="cwRequiredCapability">-- / 100</strong>
+                    </div>
+                    <div class="cw-compare-col">
+                        <span class="cw-compare-label">Selected capability</span>
+                        <strong id="cwSelectedCapabilityCompare">-- / 100</strong>
+                    </div>
+                </div>
+                <div class="cw-recommendation">
+                    <span class="cw-label">AUTOMATIC RIGHT-SIZING</span>
+                    <div class="cw-row">
+                        <span>Recommended</span>
+                        <strong id="cwRecommendedModel">--</strong>
+                    </div>
+                    <div class="cw-row">
+                        <span>Capability</span>
+                        <strong id="cwRecommendedCapability">-- / 100</strong>
+                    </div>
+                    <div class="cw-row">
+                        <span>Estimated cost</span>
+                        <strong id="cwRecommendedCost">$--</strong>
+                    </div>
+                </div>
+                <div class="cw-saving">
+                    <span>Potential saving</span>
+                    <strong id="cwPotentialSaving">--%</strong>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- =========================================================
+     MODEL DISTRIBUTION
+     ========================================================= -->
+
+<section class="panel simulator-charts">
+
+    <div class="panel-heading">
+
+        <div>
+
+            <span class="panel-kicker">
+                ROUTING MIX
+            </span>
+
+            <h2>
+                Model distribution
+            </h2>
+
+        </div>
+
+    </div>
+
+
+    <div class="distribution-layout">
+
+
+        <div class="sim-donut-wrap">
+
+            <canvas id="simModelChart"></canvas>
+
+            <div class="donut-center">
+
+                <strong id="simDistributionTotal">
+                    7,000
+                </strong>
+
+                <small>
+                    non-cached
+                </small>
+
+            </div>
+
+        </div>
+
+
+        <div>
+
+            <div
+                id="simModelLegend"
+                class="model-legend vertical">
+            </div>
+
+            <p class="chart-help">
+
+                Distribution reflects the
+                router-selected model for all
+                non-cached requests.
+
+            </p>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+
+<script src="{{ url_for(
+    'static',
+    filename='js/simulator.js'
+) }}"></script>
+
+{% endblock %}

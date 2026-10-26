@@ -1,0 +1,4 @@
+INFO [33mPress CTRL+C to quit[0m
+INFO  * Restarting with stat
+WARNING  * Debugger is active!
+INFO  * Debugger PIN: 129-834-759

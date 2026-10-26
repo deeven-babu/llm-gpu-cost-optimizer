@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Request history{% endblock %}
+{% block content %}
+<div class="page-intro">
+  <div>
+    <p>Every optimization decision, captured for review.</p>
+  </div>
+  <span class="date-chip"><i class="bi bi-clock-history"></i>Last 100 requests</span>
+</div>
+
+<section class="panel history-panel">
+  <div class="panel-heading">
+    <div><span class="panel-kicker">REQUEST LEDGER</span><h2>Recent activity</h2></div>
+    <span id="recordCount" class="record-count">{{ requests|length }} records</span>
+  </div>
+
+  <div class="history-filters">
+    <div class="search-field"><i class="bi bi-search"></i><input id="historySearch" type="search" placeholder="Search prompts..."></div>
+    <select id="modelFilter" aria-label="Filter by model">
+      <option value="all">All models</option>
+      <option value="small">Small</option>
+      <option value="medium">Medium</option>
+      <option value="large">Large</option>
+    </select>
+    <select id="cacheFilter" aria-label="Filter by cache state">
+      <option value="all">All cache states</option>
+      <option value="hit">Cache HIT</option>
+      <option value="miss">Cache MISS</option>
+    </select>
+    <select id="optimizationFilter" aria-label="Filter by optimization status">
+      <option value="all">All statuses</option>
+      <option value="potential_waste">Potential Waste</option>
+      <option value="right_sized">Right-Sized</option>
+      <option value="cache_optimized">Cache Optimized</option>
+      <option value="routing_inconsistency">Routing Inconsistency</option>
+    </select>
+    <select id="roleFilter" aria-label="Filter by role">
+      <option value="all">All roles</option>
+      <option value="manager">Manager</option>
+      <option value="employee">Employee</option>
+      <option value="legacy">Legacy</option>
+    </select>
+  </div>
+
+  <div id="historyEmpty" class="empty-state hidden"><i class="bi bi-inbox"></i><span>No matching requests found.</span></div>
+  <div class="table-responsive">
+    <table id="historyTable">
+      <thead>
+        <tr>
+          <th>User</th><th>Prompt</th><th>Task</th><th>Complexity</th><th>Req. Capability</th>
+          <th>Model</th><th>Tier</th><th>Ollama model</th><th>Cache</th><th>Optimization Status</th><th>Cost</th><th>Savings</th><th>Time</th>
+        </tr>
+      </thead>
+      <tbody id="historyRows">
+        {% for item in requests %}
+        <tr data-prompt="{{ item.prompt|lower }}" data-model="{{ item.selected_model|lower }}" data-cache="{{ 'hit' if item.cache_hit else 'miss' }}" data-role="{{ (item.role or 'Legacy')|lower }}" data-optimization="{{ item.optimization_status or 'unknown' }}">
+          <td><div class="cell-user"><strong>{{ item.username or 'Unknown / Legacy' }}</strong><span class="role-tag {{ (item.role or 'Legacy')|lower }}">{{ item.role or 'Legacy' }}</span></div></td>
+          <td class="prompt-cell" title="{{ item.prompt }}">{{ item.prompt }}</td>
+          <td><span class="task-tag">{{ item.task_type }}</span></td>
+          <td>{{ item.complexity }}</td>
+          <td>{{ item.required_quality }}</td>
+          <td><span class="model-pill {{ item.selected_model }}"><i></i>{{ item.selected_model|title }}</span></td>
+          <td>{{ item.selected_tier or '--' }}</td>
+          <td>{{ item.ollama_model or '--' }}</td>
+          <td>{% if item.cache_hit %}<span class="status hit"><i class="bi bi-stars"></i>HIT</span>{% else %}<span class="status miss">MISS</span>{% endif %}</td>
+          <td>
+            {% if item.optimization_status == 'potential_waste' %}
+            <span class="opt-status potential-waste" title="Potential Over-Provisioning"><i class="bi bi-exclamation-triangle-fill"></i>Potential Waste</span>
+            {% elif item.optimization_status == 'right_sized' %}
+            <span class="opt-status right-sized" title="Right-Sized"><i class="bi bi-check-circle-fill"></i>Right-Sized</span>
+            {% elif item.optimization_status == 'cache_optimized' %}
+            <span class="opt-status cache-optimized" title="Cache Optimized"><i class="bi bi-lightning-fill"></i>Cache Optimized</span>
+            {% elif item.optimization_status == 'routing_inconsistency' %}
+            <span class="opt-status routing-inconsistency" title="Selected model cannot handle requirement"><i class="bi bi-exclamation-octagon-fill"></i>Routing Inconsistency</span>
+            {% else %}
+            <span class="opt-status unknown">--</span>
+            {% endif %}
+          </td>
+          <td>${{ '%.6f'|format(item.optimized_cost) }}</td>
+          <td class="saved">${{ '%.6f'|format(item.savings) }}</td>
+          <td>{{ item.created_at }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/history.js') }}"></script>{% endblock %}

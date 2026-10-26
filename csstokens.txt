@@ -1,0 +1,10 @@
+﻿chart-panel -> NO
+savings-badge -> NO
+model-pill -> NO
+result-card -> NO
+route-highlight -> NO
+cache-line -> NO
+cost-list -> NO
+response-text -> YES
+cache-banner -> NO
+data-flow -> NO

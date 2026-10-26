@@ -1,0 +1,350 @@
+{% extends "base.html" %}
+
+{% block title %}Model Economics{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+  <div>
+    <p>Compare the model tiers used by the smart routing engine.</p>
+
+    <span class="subtle-note">
+      Each tier maps to a local Ollama model configured in the model registry.
+      Cost figures are simulated for the hackathon.
+    </span>
+  </div>
+
+  <span class="date-chip">
+    <i class="bi bi-cpu"></i>
+    Model profiles
+  </span>
+</div>
+
+
+<section class="panel">
+
+  <div class="panel-heading">
+    <div>
+      <span class="panel-kicker">MODEL REGISTRY</span>
+      <h2>Model economics</h2>
+    </div>
+
+    <span class="chip soft">3 routing tiers</span>
+  </div>
+
+
+  <div class="models-grid">
+
+    {% for name, model in models.items() %}
+
+    <article class="model-card {{ name }}" data-tilt>
+
+      <!-- MODEL HEADER -->
+      <div class="model-card-top">
+
+        <span class="model-dot {{ name }}"></span>
+
+        <span class="model-name">
+          {{ name|title }}
+        </span>
+
+        {% if name == 'small' %}
+
+          <span class="model-badge lowest">
+            <i class="bi bi-coin"></i>
+            Lowest Cost
+          </span>
+
+        {% elif name == 'medium' %}
+
+          <span class="model-badge balanced">
+            <i class="bi bi-sliders"></i>
+            Balanced
+          </span>
+
+        {% else %}
+
+          <span class="model-badge capable">
+            <i class="bi bi-stars"></i>
+            Highest Capability
+          </span>
+
+        {% endif %}
+
+      </div>
+
+
+      <!-- OLLAMA MODEL -->
+      <div class="model-ollama">
+
+        <strong>
+          {{ model.ollama_model }}
+        </strong>
+
+        <span>
+          <i class="bi bi-laptop"></i>
+          Ollama &middot;
+          {{ model.execution_node }}
+        </span>
+
+      </div>
+
+
+      <!-- CAPABILITY -->
+      <div
+        class="cap-shell"
+        aria-label="Model capability {{ model.capability }} out of 100"
+      >
+
+        <div class="cap-row">
+
+          <span>Capability</span>
+
+          <b>
+            {{ model.capability }}
+            <em>/100</em>
+          </b>
+
+        </div>
+
+
+        <div class="cap-bar">
+
+          <i
+            style="width: {{ model.capability }}%"
+          ></i>
+
+        </div>
+
+      </div>
+
+
+      <!-- QUALITY + TIER -->
+      <div class="model-score-row">
+
+        <div>
+
+          <span>Quality</span>
+
+          <strong>
+            {{ model.quality }}
+            <em>/100</em>
+          </strong>
+
+        </div>
+
+
+        <div>
+
+          <span>Tier</span>
+
+          <strong class="tier">
+            {{ model.tier }}
+          </strong>
+
+        </div>
+
+      </div>
+
+
+      <!-- COST / PERFORMANCE SPECS -->
+      <div class="model-specs">
+
+        <div>
+          <span>Input / 1K tokens</span>
+          <b>
+            ${{ '%.4f'|format(model.input_cost_per_1k) }}
+          </b>
+        </div>
+
+
+        <div>
+          <span>Output / 1K tokens</span>
+          <b>
+            ${{ '%.4f'|format(model.output_cost_per_1k) }}
+          </b>
+        </div>
+
+
+        <div>
+          <span>GPU sec / 1K tokens</span>
+          <b>
+            {{ '%.2f'|format(model.gpu_seconds_per_1k) }}s
+          </b>
+        </div>
+
+
+        <div>
+          <span>GPU cost / second</span>
+          <b>
+            ${{ '%.5f'|format(model.gpu_cost_per_second) }}
+          </b>
+        </div>
+
+
+        <div>
+          <span>Infrastructure / request</span>
+          <b>
+            ${{ '%.5f'|format(model.infrastructure_cost_per_request) }}
+          </b>
+        </div>
+
+
+        <div>
+          <span>Relative latency</span>
+          <b>
+            {{ model.latency_multiplier }}x
+          </b>
+        </div>
+
+      </div>
+
+
+      <!-- DESCRIPTION -->
+      <p class="model-desc">
+
+        {% if name == 'small' %}
+
+          Fast and economical for simple questions,
+          straightforward tasks, and low-complexity requests.
+
+        {% elif name == 'medium' %}
+
+          Balanced capability and economics for coding,
+          structured output, and moderate reasoning.
+
+        {% else %}
+
+          Highest capability tier for complex reasoning,
+          demanding coding tasks, and high-quality requirements.
+
+        {% endif %}
+
+      </p>
+
+    </article>
+
+    {% endfor %}
+
+  </div>
+
+</section>
+
+
+<!-- SMART ROUTING EXPLANATION -->
+<section class="panel">
+
+  <div class="panel-heading">
+
+    <div>
+      <span class="panel-kicker">SMART ROUTING</span>
+      <h2>How the router chooses a model</h2>
+    </div>
+
+  </div>
+
+
+  <div class="routing-explanation">
+
+
+    <!-- STEP 1 -->
+    <div class="route-step">
+
+      <span class="route-number">
+        1
+      </span>
+
+      <div>
+
+        <strong>
+          Analyze the request
+        </strong>
+
+        <p>
+          A trained ML text classifier using
+          TF-IDF and LogisticRegression classifies
+          prompt complexity. Token usage, task type,
+          and quality requirement complete the analysis.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- STEP 2 -->
+    <div class="route-step">
+
+      <span class="route-number">
+        2
+      </span>
+
+      <div>
+
+        <strong>
+          Calculate required capability
+        </strong>
+
+        <p>
+          Complexity, quality, and task difficulty
+          are combined into a capability score
+          from 0 to 100.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- STEP 3 -->
+    <div class="route-step">
+
+      <span class="route-number">
+        3
+      </span>
+
+      <div>
+
+        <strong>
+          Choose the cheapest capable model
+        </strong>
+
+        <p>
+          The router selects the least expensive
+          model whose capability is sufficient
+          for the request.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- STEP 4 -->
+    <div class="route-step">
+
+      <span class="route-number">
+        4
+      </span>
+
+      <div>
+
+        <strong>
+          Calculate total inference cost
+        </strong>
+
+        <p>
+          Input tokens, output tokens, GPU runtime,
+          and infrastructure cost are combined to
+          estimate the optimized cost.
+        </p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+{% endblock %}

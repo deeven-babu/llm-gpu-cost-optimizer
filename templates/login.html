@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block auth_content %}
+<div class="login-split">
+  <div class="login-branding">
+    <span class="landing-eyebrow"><i class="bi bi-stars"></i>Smart Router &middot; Local Ollama &middot; Zero cloud spend</span>
+    <h1>LLM GPU<br><em>Cost Optimizer</em></h1>
+    <p class="landing-subtitle">Smarter AI. Lower Cost. Better Routing.</p>
+    <p class="landing-lead">Route every prompt to the most capable model at the lowest estimated cost for the job.</p>
+    <div class="login-value-row" aria-hidden="true">
+      <div><i class="bi bi-diagram-3"></i>ML complexity analysis</div>
+      <div><i class="bi bi-lightning-charge-fill"></i>Cheapest capable model routing</div>
+      <div><i class="bi bi-arrow-repeat"></i>Prompt caching &amp; cost waste detection</div>
+      <div><i class="bi bi-laptop"></i>Runs 100% on this laptop via Ollama</div>
+    </div>
+  </div>
+  <div class="login-card">
+    <div class="login-brand">
+      <span class="brand-mark large"><i class="bi bi-lightning-charge-fill"></i></span>
+      <h1>AI<span class="brand-slash">/</span>Optimizer</h1>
+      <p>Route every prompt to the right model at the lowest estimated cost.</p>
+    </div>
+    <div id="loginError" class="error-message {% if not error %}hidden{% endif %}" role="alert">{{ error or '' }}</div>
+    <form method="post" action="{{ url_for('login') }}" class="login-form">
+      <div class="field">
+        <label for="username">Username</label>
+        <div class="input-wrap"><i class="bi bi-person"></i><input id="username" name="username" type="text" required autocomplete="username" placeholder="manager or employee"></div>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <div class="input-wrap"><i class="bi bi-lock"></i><input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Enter your password"></div>
+      </div>
+      <button type="submit" class="primary-button block"><i class="bi bi-box-arrow-in-right"></i>Sign in</button>
+    </form>
+    <div class="login-demo">
+      <span>Demo accounts</span>
+      <div><b>manager / manager123</b> &middot; full analytics</div>
+      <div><b>employee / employee123</b> &middot; playground only</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

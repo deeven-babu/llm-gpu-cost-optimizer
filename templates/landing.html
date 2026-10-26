@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}LLM GPU Cost Optimizer{% endblock %}
+{% block auth_content %}
+<div class="landing-shell">
+
+  <header class="landing-header">
+    <a class="brand" href="{{ url_for('index') }}" aria-label="LLM GPU Cost Optimizer home">
+      <span class="brand-mark"><i class="bi bi-lightning-charge-fill"></i></span>
+      <span class="brand-name">LLM GPU<span class="brand-slash">/</span>Optimizer</span>
+    </a>
+    <div class="landing-header-actions">
+      <span class="status-pill active"><i class="bi bi-circle-fill"></i>AI Optimization Platform</span>
+      <a class="landing-signin-link" href="{{ url_for('login') }}"><i class="bi bi-box-arrow-in-right"></i>Sign In</a>
+    </div>
+  </header>
+
+  <section class="landing-hero" id="landingHero">
+    <!-- Floating AI robot mascot (decorative, visual only) -->
+    <div class="bot-stage landing-robot" aria-hidden="true">
+      <div class="bot-scene">
+        <div class="bot-halo"></div>
+        <div class="bot-ring"><span class="bot-ring-inner"></span><span class="bot-orbit"><span class="bot-ring-dot"></span></span></div>
+        <span class="bot-particle p1"></span>
+        <span class="bot-particle p2"></span>
+        <span class="bot-particle p3"></span>
+        <span class="bot-particle p4"></span>
+        <span class="bot-particle p5"></span>
+        <span class="bot-particle p6"></span>
+        <div class="bot-float">
+          <div class="bot-nudge">
+            <div class="bot-tilt">
+              <img class="bot-img" src="{{ url_for('static', filename='images/ai-robot.png') }}" alt="" draggable="false">
+              <span class="bot-glow-eye gl"></span>
+              <span class="bot-glow-eye gr"></span>
+              <span class="bot-eye bl"></span>
+              <span class="bot-eye br"></span>
+              <span class="bot-core"></span>
+              <span class="bot-scan"></span>
+            </div>
+          </div>
+        </div>
+        <div class="bot-shadow"></div>
+      </div>
+    </div>
+
+    <span class="landing-eyebrow"><i class="bi bi-stars"></i>Smart Router &middot; Local Ollama &middot; Zero cloud spend</span>
+    <h1 class="landing-title">LLM GPU <em>Cost Optimizer</em></h1>
+    <p class="landing-subtitle">Smarter AI. Lower Cost. Better Routing.</p>
+    <p class="landing-lead">Automatically route every AI request to the most capable model at the lowest estimated cost.</p>
+
+    <div class="landing-cta-row">
+      <a class="landing-btn primary" id="ctaGetStarted" href="{{ url_for('login') }}"><i class="bi bi-lightning-charge-fill"></i>Get Started</a>
+      <a class="landing-btn ghost" id="ctaSignIn" href="{{ url_for('login') }}"><i class="bi bi-box-arrow-in-right"></i>Sign In</a>
+    </div>
+
+    <div class="landing-models" aria-label="Available model tiers">
+      <span class="lm-node small"><b>SMALL</b><em>llama3.2:1b</em><i>Cap 40 · CHEAP</i></span>
+      <span class="lm-conn" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+      <span class="lm-node medium"><b>MEDIUM</b><em>llama3.2:3b</em><i>Cap 70 · MEDIUM</i></span>
+      <span class="lm-conn" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+      <span class="lm-node large"><b>LARGE</b><em>deepseek-r1:7b</em><i>Cap 95 · EXPENSIVE</i></span>
+    </div>
+
+    <a class="landing-cue" href="#landingFeatures"><i class="bi bi-arrow-down"></i>Explore the optimizer</a>
+  </section>
+
+  <section class="landing-features" id="landingFeatures">
+    <article class="landing-feature">
+      <i class="bi bi-diagram-3"></i>
+      <h3>Smart Routing</h3>
+      <p>Choose the cheapest capable model automatically.</p>
+    </article>
+    <article class="landing-feature">
+      <i class="bi bi-gpu-card"></i>
+      <h3>GPU Cost Control</h3>
+      <p>Estimate GPU usage and reduce unnecessary compute.</p>
+    </article>
+    <article class="landing-feature">
+      <i class="bi bi-arrow-repeat"></i>
+      <h3>AI Prompt Caching</h3>
+      <p>Reuse repeated requests and avoid unnecessary inference.</p>
+    </article>
+  </section>
+
+  <section class="landing-flow-section">
+    <span class="panel-kicker">PRODUCT FLOW</span>
+    <div class="landing-flow">
+      <span class="landing-flow-step"><i class="bi bi-chat-square-text"></i>Your prompt</span>
+      <span class="landing-flow-sep" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+      <span class="landing-flow-step"><i class="bi bi-cpu"></i>AI analysis</span>
+      <span class="landing-flow-sep" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+      <span class="landing-flow-step"><i class="bi bi-diagram-3"></i>Smart Router</span>
+      <span class="landing-flow-sep" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+      <span class="landing-flow-step"><i class="bi bi-lightning-charge-fill"></i>Best model</span>
+      <span class="landing-flow-sep" aria-hidden="true"><i class="bi bi-arrow-right"></i></span>
+      <span class="landing-flow-step final"><i class="bi bi-graph-down-arrow"></i>Lower cost</span>
+    </div>
+  </section>
+
+  <footer class="landing-footer">
+    LLM GPU Cost Optimizer &mdash; local-first AI routing with transparent cost estimation.
+  </footer>
+
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/landing.js') }}"></script>{% endblock %}

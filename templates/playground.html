@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}AI Playground{% endblock %}
+{% block topbar %}
+<section class="playground-hero">
+  <span class="landing-eyebrow" style="margin-bottom:16px"><i class="bi bi-stars"></i>SMART ROUTER &middot; LIVE COST CONTROL</span>
+  <h1>Turn your prompts into<br>optimized AI responses</h1>
+  <p>Describe what you need. Smart Router chooses the most capable model at the lowest estimated cost.</p>
+  <div class="playground-pills">
+    <span class="status-pill active"><i class="bi bi-circle-fill"></i>Smart Router Active</span>
+    <span class="date-chip"><i class="bi bi-cpu"></i>Local Ollama</span>
+  </div>
+</section>
+{% endblock %}
+{% block content %}
+
+<!-- Live processing pipeline (visual presentation for the 3D experience) -->
+<div class="pipeline-strip" id="pipelineStrip" aria-hidden="true">
+  <span class="pipeline-step" data-step="0"><i class="bi bi-search"></i>Analyze</span>
+  <span class="pipeline-sep"><i class="bi bi-arrow-right"></i></span>
+  <span class="pipeline-step" data-step="1"><i class="bi bi-diagram-3"></i>Route</span>
+  <span class="pipeline-sep"><i class="bi bi-arrow-right"></i></span>
+  <span class="pipeline-step" data-step="2"><i class="bi bi-lightning-charge-fill"></i>Generate</span>
+  <span class="pipeline-sep"><i class="bi bi-arrow-right"></i></span>
+  <span class="pipeline-step" data-step="3"><i class="bi bi-graph-down-arrow"></i>Optimize</span>
+</div>
+
+<!-- AI Robot Mascot (decorative, visual only) -->
+<div class="bot-stage" id="botStage" data-stage="idle" aria-hidden="true">
+  <div class="bot-scene">
+    <div class="bot-halo"></div>
+    <div class="bot-ring"><span class="bot-ring-inner"></span><span class="bot-orbit"><span class="bot-ring-dot"></span></span></div>
+    <span class="bot-particle p1"></span>
+    <span class="bot-particle p2"></span>
+    <span class="bot-particle p3"></span>
+    <span class="bot-particle p4"></span>
+    <span class="bot-particle p5"></span>
+    <span class="bot-particle p6"></span>
+    <div class="bot-float">
+      <div class="bot-tilt">
+        <img class="bot-img" src="{{ url_for('static', filename='images/ai-robot.png') }}" alt="AI assistant robot" draggable="false">
+        <span class="bot-glow-eye gl"></span>
+        <span class="bot-glow-eye gr"></span>
+        <span class="bot-eye bl"></span>
+        <span class="bot-eye br"></span>
+        <span class="bot-core"></span>
+        <span class="bot-scan"></span>
+      </div>
+    </div>
+    <div class="bot-shadow"></div>
+    <div class="bot-status" id="botStatus" hidden></div>
+  </div>
+</div>
+
+<!-- AI Composer -->
+<div class="ai-composer-section">
+  <div class="ai-composer">
+    <div class="composer-input-wrap">
+      <textarea id="prompt" rows="5" maxlength="12000" placeholder="Describe what you need… e.g. Write a Python function that calculates Fibonacci numbers and explain its time complexity." aria-label="Your request"></textarea>
+      <div class="composer-footer">
+        <div class="composer-meta">
+          <label class="quality-label" for="quality">Quality <output id="qualityValue">50</output></label>
+          <input id="quality" type="range" min="0" max="100" value="50" step="1" class="quality-slider" aria-label="Required quality">
+        </div>
+        <div class="composer-actions">
+          <span id="promptCounter" class="composer-counter">0 characters</span>
+          <button id="clearPrompt" class="icon-button" type="button" title="Clear prompt" aria-label="Clear prompt"><i class="bi bi-eraser"></i></button>
+          <button id="optimizeButton" class="optimize-btn" aria-label="Optimize with Smart Router"><span>Optimize</span><i class="bi bi-arrow-up"></i></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- AI Processing (visual only) -->
+<div id="aiProcessingSection" class="ai-processing hidden" aria-live="polite">
+  <div class="ai-orb" aria-hidden="true"></div>
+  <div class="ai-progress-track" aria-hidden="true"><div class="ai-progress-bar" id="aiProgressBar"></div></div>
+  <div class="ai-status-text" id="aiStatusText">Analyzing prompt</div>
+  <div class="ai-status-sub" id="aiStatusSub">Reading your request and extracting intent</div>
+  <div class="ai-stages" id="aiStages"></div>
+  <div class="ai-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+</div>
+
+<div id="errorMessage" class="error-message hidden" role="alert"></div>
+
+<!-- Live routing path (reflects the actual selected model) -->
+<div class="flow-viz" id="flowViz" aria-hidden="true">
+  <span class="fv-node"><i class="bi bi-chat-square-text"></i><strong>PROMPT</strong><small>Your request</small></span>
+  <span class="fv-arrow"><i class="bi bi-arrow-right"></i></span>
+  <span class="fv-node"><i class="bi bi-diagram-3"></i><strong>SMART ROUTER</strong><small>Cheapest capable</small></span>
+  <span class="fv-arrow" id="fvArrowModels"><i class="bi bi-arrow-right"></i></span>
+  <span class="fv-node small" data-model="small"><i class="bi bi-coin"></i><strong>SMALL</strong><small>llama3.2:1b · 40</small></span>
+  <span class="fv-node medium" data-model="medium"><i class="bi bi-sliders"></i><strong>MEDIUM</strong><small>llama3.2:3b · 70</small></span>
+  <span class="fv-node large" data-model="large"><i class="bi bi-stars"></i><strong>LARGE</strong><small>deepseek-r1:7b · 95</small></span>
+  <span class="fv-arrow"><i class="bi bi-arrow-right"></i></span>
+  <span class="fv-node"><i class="bi bi-gpu-card"></i><strong>GPU COMPUTE</strong><small>Local Ollama</small></span>
+  <span class="fv-node cache-line" id="fvCache" hidden><i class="bi bi-stars"></i><strong>CACHE HIT</strong><small>Reused response</small></span>
+</div>
+
+<!-- Cache Hit Banner -->
+<div id="cacheHitBanner" class="cache-hit-banner hidden">
+  <div class="cache-hit-icon"><i class="bi bi-stars"></i></div>
+  <div class="cache-hit-main"><strong>CACHE HIT</strong><span>This prompt was served from cache &mdash; no inference was required.</span></div>
+  <div class="cache-hit-stats">
+    <div><span>Source</span><b id="cacheSource">--</b></div>
+    <div><span>Cached model</span><b id="cacheCachedModel">--</b></div>
+    <div><span>Cache savings</span><b class="green" id="cacheSavings">$0.0000</b></div>
+    <div><span>Inference cost</span><b class="green" id="cacheInferenceCost">$0.0000</b></div>
+    <div><span>Created</span><b id="cacheCreatedAt">--</b></div>
+  </div>
+  <span class="cache-hit-note"><i class="bi bi-lightning-charge-fill"></i>Ollama was not required</span>
+</div>
+
+<!-- Results -->
+<section id="resultPanel" class="result-grid hidden">
+  <article class="panel result-card" data-tilt>
+    <span class="panel-kicker">PROMPT ANALYSIS</span>
+    <div class="result-list">
+      <div class="result-row"><span>Token estimate</span><b id="analysisTokens">--</b></div>
+      <div class="result-row"><span>Input tokens</span><b id="analysisInputTokens">--</b></div>
+      <div class="result-row"><span>Output tokens</span><b id="analysisOutputTokens">--</b></div>
+      <div class="result-row"><span>Task type</span><b id="analysisTask">--</b></div>
+      <div class="result-row"><span>Complexity</span><b id="analysisComplexity">--</b></div>
+      <div class="result-row"><span>ML confidence</span><b id="analysisConfidence">--</b></div>
+      <div class="result-row"><span>Required quality</span><b id="analysisQuality">--</b></div>
+      <div class="result-row"><span>Required capability</span><b id="analysisCapability">-- / 100</b></div>
+    </div>
+  </article>
+
+  <article class="panel result-card" data-tilt>
+    <span class="panel-kicker">SMART ROUTING</span>
+    <div class="route-hero">
+      <span class="route-badge"><i class="bi bi-diagram-3"></i>SMART ROUTER</span>
+      <div class="route-model-name" id="routeModel">--</div>
+      <div class="route-model-ollama"><i class="bi bi-cpu"></i><span id="routeOllamaModel">--</span></div>
+      <div><span class="route-node"><i class="bi bi-laptop"></i><span id="routeExecution">Local Laptop</span></span></div>
+      <div><span class="tier-badge" id="routeTier">--</span></div>
+    </div>
+    <div class="cache-line"><span>Model capability</span><strong id="routeCapability">--</strong></div>
+    <div class="cache-line"><span>Cache status</span><strong id="cacheResult">--</strong></div>
+    <p class="route-reason" id="routeReason">--</p>
+  </article>
+
+  <article class="panel result-card" data-tilt>
+    <span class="panel-kicker">COST BREAKDOWN</span>
+    <div class="cost-meter" id="costMeter">
+      <div class="cost-meter-label"><span>Estimated Cost</span><strong id="costMeterValue">$0.0000</strong><span class="cost-meter-badge" id="costMeterBadge">Idle</span></div>
+      <div class="meter-track"><div class="meter-fill" id="costMeterFill"></div></div>
+      <div class="meter-ticks"><span>LOW</span><span>MED</span><span>HIGH</span></div>
+    </div>
+    <div class="cost-meter" id="savingsMeter" style="margin-top:6px">
+      <div class="cost-meter-label"><span>Potential Saving</span><strong class="green" id="savingsMeterValue">$0.0000</strong><span class="cost-meter-badge" id="savingsMeterBadge">--</span></div>
+      <div class="meter-track"><div class="meter-fill savings-fill" id="savingsMeterFill"></div></div>
+      <div class="meter-ticks"><span>0%</span><span>50%</span><span>100%</span></div>
+    </div>
+    <div class="result-list">
+      <div class="result-row"><span>Optimized cost</span><b id="costOptimized">$0.0000</b></div>
+      <div class="result-row"><span>Baseline cost</span><b id="costBaseline">$0.0000</b></div>
+      <div class="result-row"><span>Estimated savings</span><b class="green" id="costSavings">$0.0000</b></div>
+      <div class="result-row"><span>Savings percentage</span><b class="green" id="costPercent">0%</b></div>
+      <div class="result-row"><span>GPU runtime</span><b id="costGpuRuntime">--</b></div>
+      <div class="result-row"><span>GPU cost</span><b id="costGpuCost">$0.0000</b></div>
+      <div class="result-row"><span>Token cost</span><b id="costTokenCost">$0.0000</b></div>
+      <div class="result-row"><span>Infrastructure</span><b id="costInfra">$0.0000</b></div>
+    </div>
+  </article>
+</section>
+<!-- Response -->
+<section id="responsePanel" class="panel response-panel hidden">
+  <div class="panel-heading">
+    <div><span class="panel-kicker">LOCAL RESPONSE</span><h2>Generated output</h2></div>
+    <div>
+      <span id="modelBadge" class="model-badge">--</span>
+      <button id="copyResponse" class="icon-button" title="Copy response" aria-label="Copy response"><i class="bi bi-copy"></i></button>
+    </div>
+  </div>
+  <div id="successMessage" class="success-message hidden"><i class="bi bi-check-circle"></i> Optimization complete</div>
+  <div id="responseText" class="response-text"></div>
+</section>
+
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/playground.js') }}"></script>{% endblock %}

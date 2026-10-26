@@ -1,0 +1,13 @@
+﻿LINE_COUNT 10
+--- PLUS-MEDIA LINES ---
+8 : '+@media(max-width:1000px){.sidebar{width:70px;padding:23px 10px}.brand{padding:0 10px 42px}.brand>span:last-child,.sideb'
+9 : '+@media(max-width:600px){.main-content{padding:22px 14px}.topbar h1{font-size:24px}.run-button{font-size:0;padding:10px}'
+--- METRIC RULES ---
+metric-grid -> .metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:15px}
+metric-card -> .metric-card{padding:19px 20px;min-height:130px}
+six-metrics -> .six-metrics{grid-template-columns:repeat(3,1fr)}
+chart-panel -> NOT FOUND
+--- LAST 3 LINES ---
+'+@media(max-width:1000px){.sidebar{width:70px;padding:23px 10px}.brand{padding:0 10px 42px}.brand>span:last-child,.sidebar-label,.nav-link:not(.active)::after,.nav-link{font-size:0}.nav-link{justify-c'
+'+@media(max-width:600px){.main-content{padding:22px 14px}.topbar h1{font-size:24px}.run-button{font-size:0;padding:10px}.run-button i{font-size:15px;margin:0}.page-intro{align-items:flex-start;gap:12p'
+''
