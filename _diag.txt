@@ -1,5 +1,0 @@
-HAS required_capability col: False
-HAS required_quality col: True
-HAS cache_hit col: True
-TOTAL 43
-STATUS COUNTS: {'right_sized': 26, 'cache_optimized': 10, 'routing_inconsistency': 7}

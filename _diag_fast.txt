@@ -1,1 +1,0 @@
-{'potential_waste_requests': 0, 'estimated_avoidable_cost': 0, 'average_potential_saving_percent': 0.0, 'biggest_waste_pattern': None, 'right_sized_count': 26, 'cache_optimized_count': 10, 'routing_inconsistency_count': 7, 'total_analyzed': 43}

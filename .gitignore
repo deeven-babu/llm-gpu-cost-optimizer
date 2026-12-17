@@ -1,11 +1,32 @@
+\
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
 .venv/
 venv/
-__pycache__/
+env/
+
+# Environment files
 .env
 .env.*
 !.env.example
-*.pyc
-node_modules/
-dist/
-*.db
-instance/
+
+# Logs and temporary files
+*.log
+*.tmp
+*_dump.txt
+*_diag*.txt
+*_out.txt
+*_err.txt
+*_route.txt
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
